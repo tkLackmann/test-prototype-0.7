@@ -1,14 +1,12 @@
 import os
 import time
 import random
+from datetime import datetime, timedelta
 
 def clear_chat():
     os.system('cls' if os.name == 'nt' else 'clear')
 
 
-# =========================
-# SCHERE STEIN PAPIER
-# =========================
 def schere_stein_papier():
     while True:
         clear_chat()
@@ -29,21 +27,14 @@ def schere_stein_papier():
             continue
 
         bot = random.choice(["1", "2", "3"])
-
-        optionen = {
-            "1": "Schere",
-            "2": "Stein",
-            "3": "Papier"
-        }
+        optionen = {"1": "Schere", "2": "Stein", "3": "Papier"}
 
         print("\nDu:", optionen[wahl])
         print("Bot:", optionen[bot])
 
         if wahl == bot:
             print("Unentschieden!")
-        elif (wahl == "1" and bot == "3") or \
-             (wahl == "2" and bot == "1") or \
-             (wahl == "3" and bot == "2"):
+        elif (wahl == "1" and bot == "3") or (wahl == "2" and bot == "1") or (wahl == "3" and bot == "2"):
             print("Du hast gewonnen!")
         else:
             print("Du hast verloren!")
@@ -51,9 +42,6 @@ def schere_stein_papier():
         input("\nENTER = zurück")
 
 
-# =========================
-# TIC TAC TOE
-# =========================
 def tic_tac_toe():
     human = "X"
     bot = "O"
@@ -72,8 +60,8 @@ def tic_tac_toe():
         print("--+---+--")
         print(f"{board[6]} | {board[7]} | {board[8]}\n")
 
-        print(f"Score: Spieler {score_player} | Bot {score_bot} | Unentschieden {score_draw}\n")
-        print("ENTER = jederzeit zurück\n")
+        print(f"Score: Spieler {score_player} | Bot {score_bot} | Unentschieden {score_draw}")
+        print("ENTER = zurück jederzeit\n")
 
     def check_winner(board, p):
         wins = [
@@ -104,7 +92,7 @@ def tic_tac_toe():
             board[4] = bot
             return
 
-        corners = [0, 2, 6, 8]
+        corners = [0,2,6,8]
         random.shuffle(corners)
         for i in corners:
             if board[i] == " ":
@@ -158,18 +146,47 @@ def tic_tac_toe():
                 score_bot += 1
                 break
 
-        input("\nENTER = zurück / neues Spiel")
+        input("\nENTER = zurück")
 
 
-# =========================
-# GAMES MENU
-# =========================
-def games():
+archive = []
+
+def archiv():
+
+    def show_table():
+        clear_chat()
+        print("=== ARCHIV TABELLE ===\n")
+
+        if not archive:
+            print("Keine Einträge.\n")
+        else:
+            print(f"{'Nr':<4} {'Name':<12} {'Art':<10} {'Länge':<8} {'Grund':<12} {'Start':<12} {'Ende':<12}")
+            print("-" * 85)
+
+            for i, a in enumerate(archive, 1):
+                print(f"{i:<4} {a['name']:<12} {a['art']:<10} {a['laenge']:<8} {a['grund']:<12} {a['start']:<12} {a['ende']:<12}")
+
+        input("\nENTER = zurück")
+
+    def delete_expired():
+        today = datetime.now()
+        removed = 0
+
+        for a in archive[:]:
+            if datetime.strptime(a["ende"], "%d.%m.%Y") < today:
+                archive.remove(a)
+                removed += 1
+
+        print(f"\n{removed} abgelaufene Einträge gelöscht!")
+        input("\nENTER = zurück")
+
     while True:
         clear_chat()
-        print("=== GAMES ===")
-        print("1. Schere Stein Papier")
-        print("2. Tic Tac Toe")
+        print("=== ARCHIV ===\n")
+        print("1. Eintrag hinzufügen")
+        print("2. Eintrag löschen")
+        print("3. Abgelaufene löschen")
+        print("4. Tabelle anzeigen")
         print("\nENTER = zurück")
 
         wahl = input("\nWähle: ")
@@ -178,35 +195,66 @@ def games():
             return
 
         if wahl == "1":
-            schere_stein_papier()
+            clear_chat()
+            print("=== NEUER EINTRAG ===\n")
+
+            name = input("Name: ")
+            art = input("Art: ")
+            laenge = input("Länge (Tage): ")
+            grund = input("Grund: ")
+
+            start_date = datetime.now()
+            start = start_date.strftime("%d.%m.%Y")
+
+            try:
+                days = int(laenge)
+            except:
+                days = 0
+
+            ende = (start_date + timedelta(days=days)).strftime("%d.%m.%Y")
+
+            archive.append({
+                "name": name,
+                "art": art,
+                "laenge": laenge,
+                "grund": grund,
+                "start": start,
+                "ende": ende
+            })
+
+            print("\nGespeichert!")
+            input("\nENTER = zurück")
 
         elif wahl == "2":
-            tic_tac_toe()
+            clear_chat()
+            print("=== LÖSCHEN ===\n")
 
-        else:
-            print("Ungültig!")
-            time.sleep(1)
+            if not archive:
+                input("Keine Einträge. ENTER")
+                continue
+
+            for i, a in enumerate(archive, 1):
+                print(f"{i}. {a['name']}")
+
+            delete = input("\nNummer löschen (ENTER = zurück): ")
+
+            if delete == "":
+                continue
+
+            if delete.isdigit():
+                idx = int(delete) - 1
+                if 0 <= idx < len(archive):
+                    archive.pop(idx)
+
+            input("\nENTER = zurück")
+
+        elif wahl == "3":
+            delete_expired()
+
+        elif wahl == "4":
+            show_table()
 
 
-# =========================
-# ARCHIV
-# =========================
-def archiv():
-    while True:
-        clear_chat()
-        print("=== ARCHIV ===")
-        print("Keine Daten gespeichert.")
-        print("\nENTER = zurück")
-
-        wahl = input("\n")
-
-        if wahl == "":
-            return
-
-
-# =========================
-# TO-DO LISTE
-# =========================
 def todo():
     tasks = []
 
@@ -215,6 +263,7 @@ def todo():
         print("=== TO-DO LISTE ===")
         print("1. Aufgabe hinzufügen")
         print("2. Aufgaben anzeigen")
+        print("3. Aufgabe löschen")
         print("\nENTER = zurück")
 
         wahl = input("\nWähle: ")
@@ -240,10 +289,39 @@ def todo():
 
             input("\nENTER = zurück")
 
+        elif wahl == "3":
+            clear_chat()
+            print("=== AUFGABE LÖSCHEN ===\n")
 
-# =========================
-# CHAT LEEREN
-# =========================
+            if not tasks:
+                input("Keine Aufgaben. ENTER = zurück")
+                continue
+
+            for i, t in enumerate(tasks, 1):
+                print(f"{i}. {t}")
+
+            delete = input("\nNummer löschen (ENTER = zurück): ")
+
+            if delete == "":
+                continue
+
+            if not delete.isdigit():
+                print("Ungültig!")
+                time.sleep(1)
+                continue
+
+            idx = int(delete) - 1
+
+            if idx < 0 or idx >= len(tasks):
+                print("Nicht gefunden!")
+                time.sleep(1)
+                continue
+
+            removed = tasks.pop(idx)
+            print(f"\nGelöscht: {removed}")
+            input("\nENTER = zurück")
+
+
 def chat_leeren():
     clear_chat()
     print("Chat wird geleert...")
@@ -258,38 +336,46 @@ def chat_leeren():
     input("\nENTER = zurück")
 
 
-# =========================
-# MAIN MENU
-# =========================
+def games():
+    while True:
+        clear_chat()
+        print("=== GAMES ===")
+        print("1. Schere Stein Papier")
+        print("2. Tic Tac Toe")
+        print("\nENTER = zurück")
+
+        wahl = input("\nWähle: ")
+
+        if wahl == "":
+            return
+
+        if wahl == "1":
+            schere_stein_papier()
+        elif wahl == "2":
+            tic_tac_toe()
+
+
 def main_menu():
     while True:
         clear_chat()
-        print("=== TEST-BOT 1.0 ===")
+        print("=== TEST-BOT 1.5 ===")
         print("1. Games")
         print("2. Archiv")
         print("3. To-Do Liste")
         print("4. Chat Leeren")
         print("5. Beenden")
-        print("\nENTER = nichts passiert")
 
         wahl = input("\nWähle: ")
 
         if wahl == "1":
             games()
-
         elif wahl == "2":
             archiv()
-
         elif wahl == "3":
             todo()
-
         elif wahl == "4":
             chat_leeren()
-
         elif wahl == "5":
-            clear_chat()
-            print("Beendet...")
-            time.sleep(1)
             break
 
 
